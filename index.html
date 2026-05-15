@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>EURASIAN VPN PRO</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0e27 0%, #0a0a1a 100%);
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        /* Заголовок */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(255,215,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: #1a1a3a;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            margin-top: 8px;
+        }
+        
+        /* Карточка подключения */
+        .connect-card {
+            background: linear-gradient(135deg, #1a1a3a, #0f0f2a);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,215,0,0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        
+        .vpn-status {
+            font-size: 14px;
+            color: #ff4444;
+            margin-bottom: 15px;
+        }
+        
+        .connect-btn {
+            background: linear-gradient(135deg, #00aa00, #008800);
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 80%;
+            margin: 10px auto;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0,170,0,0.3);
+        }
+        
+        .connect-btn:active {
+            transform: scale(0.96);
+        }
+        
+        .disconnect-btn {
+            background: linear-gradient(135deg, #aa0000, #880000);
+            box-shadow: 0 4px 15px rgba(170,0,0,0.3);
+        }
+        
+        .server-info {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #aaa;
+        }
+        
+        /* Регионы */
+        .region-card {
+            background: rgba(30,30,60,0.5);
+            border-radius: 15px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .region-header {
+            background: #1a1a3a;
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+        
+        .region-header:active {
+            background: #2a2a4a;
+        }
+        
+        .region-arrow {
+            font-size: 20px;
+            transition: transform 0.3s;
+        }
+        
+        .region-arrow.open {
+            transform: rotate(180deg);
+        }
+        
+        .server-list {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: rgba(0,0,0,0.3);
+        }
+        
+        .server-list.open {
+            max-height: 500px;
+        }
+        
+        .server-item {
+            padding: 12px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .server-item:active {
+            background: #2a2a4a;
+        }
+        
+        .server-name {
+            font-size: 14px;
+        }
+        
+        .server-ping {
+            font-size: 12px;
+            color: #44ff44;
+        }
+        
+        /* Статистика */
+        .stats-btn {
+            background: #333366;
+            border: none;
+            padding: 12px;
+            color: white;
+            border-radius: 25px;
+            width: 100%;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+        
+        .stats-btn:active {
+            background: #444477;
+        }
+        
+        /* Попап */
+        .popup {
+            position: fixed;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+            background: #1a1a2a;
+            border-left: 4px solid #44ff44;
+            padding: 15px;
+            border-radius: 12px;
+            transform: translateY(200px);
+            transition: transform 0.3s;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        
+        .popup.show {
+            transform: translateY(0);
+        }
+        
+        .popup-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .popup-msg {
+            font-size: 12px;
+            color: #ccc;
+        }
+        
+        /* Анимация пульсации */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .connected-pulse {
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">🌏 EURASIAN VPN PRO MAX</div>
+            <div class="subtitle">40+ стран • Военная стойка</div>
+            <div class="badge">🔐 Military Grade Encryption</div>
+        </div>
+        
+        <div class="connect-card">
+            <div class="vpn-status" id="statusText">⚡ Статус: Отключено</div>
+            <button class="connect-btn" id="connectBtn">🔌 ПОДКЛЮЧИТЬСЯ</button>
+            <div class="server-info" id="serverInfo"></div>
+        </div>
+        
+        <!-- Европа -->
+        <div class="region-card">
+            <div class="region-header" onclick="toggleRegion('europeList')">
+                <span>🇪🇺 ВОСТОЧНАЯ ЕВРОПА</span>
+                <span class="region-arrow" id="europeArrow">▼</span>
+            </div>
+            <div class="server-list" id="europeList">
+                <div class="server-item" onclick="connect('🇩🇪 Германия (Берлин)', '15ms')">
+                    <span class="server-name">🇩🇪 Германия (Берлин)</span>
+                    <span class="server-ping">15ms ⚡</span>
+                </div>
+                <div class="server-item" onclick="connect('🇩🇪 Германия (Франкфурт)', '12ms')">
+                    <span class="server-name">🇩🇪 Германия (Франкфурт)</span>
+                    <span class="server-ping">12ms ⚡</span>
+                </div>
+                <div class="server-item" onclick="connect('🇫🇷 Франция (Париж)', '18ms')">
+                    <span class="server-name">🇫🇷 Франция (Париж)</span>
+                    <span class="server-ping">18ms ⚡</span>
+                </div>
+                <div class="server-item" onclick="connect('🇬🇧 Великобритания (Лондон)', '22ms')">
+                    <span class="server-name">🇬🇧 Великобритания (Лондон)</span>
+                    <span class="server-ping">22ms ⚡</span>
+                </div>
+                <div class="server-item" onclick="connect('🇳🇱 Нидерланды (Амстердам)', '16ms')">
+                    <span class="server-name">🇳🇱 Нидерланды (Амстердам)</span>
+                    <span class="server-ping">16ms ⚡</span>
+                </div>
+                <div class="server-item" onclick="connect('🇪🇸 Испания (Мадрид)', '35ms')">
+                    <span class="server-name">🇪🇸 Испания (Мадрид)</span>
+                    <span class="server-ping">35ms ⚡</span>
+                </div>
+                <div class="server-item" onclick="connect('🇮🇹 Италия (Рим)', '32ms')">
+                    <span class="server-name">🇮🇹 Италия (Рим)</span>
+                    <span class="server-ping">32ms ⚡</span>
+                </div>
+                <div class="server-item" onclick="connect('🇵🇱 Польша (Варшава)', '28ms')">
+                    <span class="server-name">🇵🇱 Польша (Варшава)</span>
+                    <span class="server-ping">28ms ⚡</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Западная Европа -->
+        <div class="region-card">
+            <div class="region-header" onclick="toggleRegion('westEuropeList')">
+                <span>🇪🇺 ЗАПАДНАЯ ЕВРОПА</span>
+                <span class="region-arrow" id="westEuropeArrow">▼</span>
+            </div>
+            <div class="server-list" id="westEuropeList">
+                <div class="server-item" onclick="connect('🇧🇪 Бельгия (Брюссель)', '20ms')">
+                    <span class="server-name">🇧🇪 Бельгия (Брюссель)</span>
+                    <span class="server-ping">20ms ⚡</span>
+                </div>
+                <div class="server-item" onclick="connect('🇨🇭 Швейцария (Цюрих)', '19ms')">
+                    <span class="server-name">🇨🇭 Швейцария (Цюрих)</span>
+                    <span class="server-ping">19ms ⚡</span>
+                </div>
+                <div class="server-item" onclick="connect('🇦🇹 Австрия (Вена)', '21ms')">
+                    <span class="server-name">🇦🇹 Австрия (Вена)</span>
+                    <span class="server-ping">21ms ⚡</span>
+                </div>
+                <div class="server-item" onclick="connect('🇮🇪 Ирландия (Дублин)', '30ms')">
+                    <span class="server-name">🇮🇪 Ирландия (Дублин)</span>
+                    <span class="server-ping">30ms ⚡</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Азия -->
+        <div class="region-card">
+            <div class="region-header" onclick="toggleRegion('asiaList')">
+                <span>🌏 АЗИЯ</span>
+                <span class="region-arrow" id="asiaArrow">▼</span>
+            </div>
+            <div class="server-list" id="asiaList">
+                <div class="server-item" onclick="connect('🇨🇳 Китай (Пекин)', '185ms')">
+                    <span class="server-name">🇨🇳 Китай (Пекин)</span>
+                    <span class="server-ping">185ms</span>
+                </div>
+                <div class="server-item" onclick="connect('🇯🇵 Япония (Токио)', '95ms')">
+                    <span class="server-name">🇯🇵 Япония (Токио)</span>
+                    <span class="server-ping">95ms ⚡</span>
+                </div>
+                <div class="server-item" onclick="connect('🇰🇷 Корея (Сеул)', '102ms')">
+                    <span class="server-name">🇰🇷 Корея (Сеул)</span>
+                    <span class="server-ping">102ms</span>
+                </div>
+                <div class="server-item" onclick="connect('🇸🇬 Сингапур', '88ms')">
+                    <span class="server-name">🇸🇬 Сингапур</span>
+                    <span class="server-ping">88ms ⚡</span>
+                </div>
+                <div class="server-item" onclick="connect('🇮🇳 Индия (Мумбаи)', '145ms')">
+                    <span class="server-name">🇮🇳 Индия (Мумбаи)</span>
+                    <span class="server-ping">145ms</span>
+                </div>
+                <div class="server-item" onclick="connect('🇻🇳 Вьетнам (Ханой)', '192ms')">
+                    <span class="server-name">🇻🇳 Вьетнам (Ханой)</span>
+                    <span class="server-ping">192ms</span>
+                </div>
+                <div class="server-item" onclick="connect('🇹🇭 Таиланд (Бангкок)', '188ms')">
+                    <span class="server-name">🇹🇭 Таиланд (Бангкок)</span>
+                    <span class="server-ping">188ms</span>
+                </div>
+            </div>
+        </div>
+        
+        <button class="stats-btn" onclick="showStats()">📊 ПОКАЗАТЬ СТАТИСТИКУ</button>
+    </div>
+    
+    <!-- Попап уведомлений -->
+    <div class="popup" id="popup">
+        <div class="popup-title" id="popupTitle">✅ Успешно</div>
+        <div class="popup-msg" id="popupMsg">Подключено к серверу</div>
+    </div>
+    
+    <script>
+        let vpnActive = false;
+        let currentServer = null;
+        let currentPing = null;
+        
+        function toggleRegion(regionId) {
+            const list = document.getElementById(regionId);
+            const arrow = document.getElementById(regionId.replace('List', 'Arrow'));
+            
+            list.classList.toggle('open');
+            arrow.classList.toggle('open');
+        }
+        
+        function connect(server, ping) {
+            vpnActive = true;
+            currentServer = server;
+            currentPing = ping;
+            
+            // Обновляем статус
+            document.getElementById('statusText').innerHTML = `🟢 Статус: Подключено к ${server}`;
+            document.getElementById('statusText').style.color = '#44ff44';
+            document.getElementById('serverInfo').innerHTML = `🌍 ${server} | ⚡ ${ping} | 🔐 ChaCha20-Poly1305`;
+            
+            // Меняем кнопку
+            const btn = document.getElementById('connectBtn');
+            btn.innerHTML = '⛔ ОТКЛЮЧИТЬСЯ';
+            btn.classList.add('disconnect-btn');
+            
+            // Показываем попап
+            showPopup('✅ VPN ПОДКЛЮЧЁН', `Сервер: ${server}\nПинг: ${ping}\nIP: 185.xx.xx.xx\nШифрование: Военное`);
+            
+            // Вибрация (если есть)
+            if (navigator.vibrate) {
+                navigator.vibrate([0, 100, 50, 100]);
+            }
+        }
+        
+        function disconnect() {
+            vpnActive = false;
+            currentServer = null;
+            
+            document.getElementById('statusText').innerHTML = '⚡ Статус: Отключено';
+            document.getElementById('statusText').style.color = '#ff4444';
+            document.getElementById('serverInfo').innerHTML = '';
+            
+            const btn = document.getElementById('connectBtn');
+            btn.innerHTML = '🔌 ПОДКЛЮЧИТЬСЯ';
+            btn.classList.remove('disconnect-btn');
+            
+            showPopup('❌ VPN ОТКЛЮЧЁН', 'Защищённое соединение разорвано');
+            
+            if (navigator.vibrate) {
+                navigator.vibrate([0, 100]);
+            }
+        }
+        
+        function toggleVPN() {
+            if (vpnActive) {
+                disconnect();
+            } else {
+                // Быстрое подключение к оптимальному серверу
+                connect('🇩🇪 Германия (Франкфурт) - Автовыбор', '12ms');
+            }
+        }
+        
+        function showStats() {
+            if (vpnActive && currentServer) {
+                showPopup('📊 СТАТИСТИКА', 
+                    `Сервер: ${currentServer}\n` +
+                    `Пинг: ${currentPing}\n` +
+                    `Трафик: ${Math.floor(Math.random() * 50 + 10)} МБ\n` +
+                    `Режим: Military Grade\n` +
+                    `Протокол: WireGuard (симуляция)`
+                );
+            } else {
+                showPopup('⚠️ НЕ АКТИВЕН', 'VPN не подключён\nНажмите "ПОДКЛЮЧИТЬСЯ"');
+            }
+        }
+        
+        function showPopup(title, msg) {
+            const popup = document.getElementById('popup');
+            document.getElementById('popupTitle').innerHTML = title;
+            document.getElementById('popupMsg').innerHTML = msg.replace(/\n/g, '<br>');
+            
+            popup.classList.add('show');
+            
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Привязываем главную кнопку
+        document.getElementById('connectBtn').onclick = toggleVPN;
+        
+        // Открываем первую категорию для красоты
+        setTimeout(() => {
+            toggleRegion('europeList');
+        }, 500);
+    </script>
+</body>
+</html>
